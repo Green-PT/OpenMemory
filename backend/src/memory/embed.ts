@@ -57,7 +57,7 @@ async function get_sem_emb(t: string, s: string): Promise<number[]> {
 async function emb_openai(t: string, s: string): Promise<number[]> {
     if (!env.openai_key) throw new Error('OpenAI key missing')
     const m = get_model(s, 'openai')
-    const r = await fetch(`${env.openai_base_url.replace(/\/$/, '')}/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': `Bearer ${env.openai_key}` }, body: JSON.stringify({ input: t, model: env.openai_model || m, dimensions: env.vec_dim }) })
+    const r = await fetch(`${env.openai_base_url.replace(/\/$/, '')}/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': `Bearer ${env.openai_key}` }, body: JSON.stringify({ input: t, model: env.openai_model || m}) })
     if (!r.ok) throw new Error(`OpenAI: ${r.status}`)
     return ((await r.json()) as any).data[0].embedding
 }
@@ -65,7 +65,7 @@ async function emb_openai(t: string, s: string): Promise<number[]> {
 async function emb_batch_openai(txts: Record<string, string>): Promise<Record<string, number[]>> {
     if (!env.openai_key) throw new Error('OpenAI key missing')
     const secs = Object.keys(txts), m = get_model('semantic', 'openai')
-    const r = await fetch(`${env.openai_base_url.replace(/\/$/, '')}/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': `Bearer ${env.openai_key}` }, body: JSON.stringify({ input: Object.values(txts), model: env.openai_model || m, dimensions: env.vec_dim }) })
+    const r = await fetch(`${env.openai_base_url.replace(/\/$/, '')}/embeddings`, { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': `Bearer ${env.openai_key}` }, body: JSON.stringify({ input: Object.values(txts), model: env.openai_model || m}) })
     if (!r.ok) throw new Error(`OpenAI batch: ${r.status}`)
     const d = (await r.json()) as any, out: Record<string, number[]> = {}
     secs.forEach((s, i) => out[s] = d.data[i].embedding)
